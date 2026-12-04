@@ -583,6 +583,55 @@
   }
 
 
+
+  /* ============ ANIMATED CONTRIBUTION MAP ============ */
+  .contrib-sec{margin:40px 0 0}
+  .contrib-card{background:var(--panel);border:1.5px solid var(--line);border-radius:8px;padding:22px 24px;box-shadow:0 18px 40px rgba(0,0,0,.35)}
+  .contrib-head{display:flex;gap:18px;align-items:baseline;flex-wrap:wrap;margin-bottom:16px}
+  .contrib-head h2{font-family:"Anton",sans-serif;font-weight:400;text-transform:uppercase;font-size:clamp(28px,4.4vw,42px);margin:0;line-height:1}
+  .contrib-head h2 .accent{color:var(--accent)}
+  .contrib-head h2 .thin{color:var(--muted);font-size:.52em;letter-spacing:.02em}
+  .contrib-note{color:var(--muted);font-size:14.5px;margin:0;max-width:56em}
+  .contrib-note b{color:var(--ink)}
+  .contrib-months{position:relative;height:18px;margin:0 0 6px 34px;font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--faint);letter-spacing:.04em}
+  .contrib-months span{position:absolute;top:0;transform:translateX(-2px);white-space:nowrap}
+  .contrib-body{display:flex;gap:8px}
+  .contrib-days{
+    flex:0 0 26px;display:grid;grid-template-rows:repeat(7,1fr);gap:3px;
+    font-family:"JetBrains Mono",monospace;font-size:10.5px;color:var(--faint);
+  }
+  .contrib-days span{display:flex;align-items:center;visibility:hidden}
+  .contrib-days span.show{visibility:visible}
+  .contrib-stage{position:relative;flex:1;overflow:hidden;border-radius:4px}
+  .contrib-grid{display:grid;grid-template-rows:repeat(7,1fr);grid-auto-flow:column;grid-template-columns:repeat(53,1fr);gap:3px}
+  .contrib-grid i{
+    display:block;aspect-ratio:1;border-radius:2px;min-width:0;
+    animation:cellWave 3.8s ease-in-out infinite;
+  }
+  .contrib-grid i:hover{outline:2px solid var(--ink);outline-offset:0;animation-play-state:paused;opacity:1}
+  .lv0{background:#26211a;opacity:.85}
+  .lv1{background:#0f4c52}
+  .lv2{background:#7d8c2f}
+  .lv3{background:#e9a912}
+  .lv4{background:#ff5c1c}
+  @keyframes cellWave{0%,100%{opacity:.45}50%{opacity:1}}
+  .contrib-sheen{
+    position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(100deg,transparent 32%,rgba(255,255,255,.08) 50%,transparent 68%);
+    transform:translateX(-110%);animation:sheenSweep 7.5s ease-in-out infinite;
+  }
+  @keyframes sheenSweep{0%{transform:translateX(-110%)}42%,100%{transform:translateX(110%)}}
+  .contrib-legend{
+    display:flex;gap:5px;align-items:center;margin:12px 0 0 34px;
+    font-family:"JetBrains Mono",monospace;font-size:11.5px;color:var(--faint);letter-spacing:.05em;
+  }
+  .contrib-legend i{width:11px;height:11px;border-radius:2px;display:block}
+  .contrib-legend .gap{width:8px}
+  @media (prefers-reduced-motion: reduce){
+    .contrib-grid i{animation:none;opacity:1}
+    .contrib-sheen{display:none}
+  }
+
   /* ============ FULL SHELF: section heads + compact repo cards ============ */
   .shelf-sec{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:28px 0 2px}
   .shelf-sec:first-child{margin-top:6px}
@@ -764,6 +813,7 @@
     <div class="path"><b>fedpromptly.com</b>/gitfed</div>
     <nav class="main" aria-label="Main">
       <a href="#shelf">Shelf</a>
+      <a href="#activity">Activity</a>
       <a href="#agent">Agent live</a>
       <a href="#how">How it works</a>
       <a href="#rules">Rules</a>
@@ -799,6 +849,25 @@
         <figcaption>The shelf is literal: every repo is a block on it. Newest on top, tap one to open it.</figcaption>
       </figure>
     </div>
+
+
+    <section class="contrib-sec" id="activity" aria-label="Contribution activity map">
+      <div class="contrib-card">
+        <div class="contrib-head">
+          <h2><span class="accent">2,415</span> contributions <span class="thin">in the last year</span></h2>
+        </div>
+        <p class="contrib-note">That total is the verified number from his GitHub profile, Dec 1, 2026. <b>The map itself is animated:</b> the squares light up and a pulse flows across them on their own, brighter where the map runs hot. It is a living display of the work, not a day-by-day record.</p>
+        <div class="contrib-months" id="cMonths" aria-hidden="true"></div>
+        <div class="contrib-body">
+          <div class="contrib-days" aria-hidden="true"><span></span><span class="show">Mon</span><span></span><span class="show">Wed</span><span></span><span class="show">Fri</span><span></span></div>
+          <div class="contrib-stage">
+            <div class="contrib-grid" id="cGrid" role="img" aria-label="Animated grid of squares in the style of a contribution map, lighting up in waves of teal, green, gold and orange"></div>
+            <div class="contrib-sheen" aria-hidden="true"></div>
+          </div>
+        </div>
+        <div class="contrib-legend" aria-hidden="true"><span>Less active</span><span class="gap"></span><i class="lv0"></i><i class="lv1"></i><i class="lv2"></i><i class="lv3"></i><i class="lv4"></i><span class="gap"></span><span>More active</span></div>
+      </div>
+    </section>
 
     <div class="tools">
       <div class="toolbox">
@@ -1651,6 +1720,49 @@ function burst(x, y){
   } else run();
 })();
 
+
+
+/* animated contribution map: squares pulse in a flowing wave, display only */
+(function(){
+  var grid = document.getElementById('cGrid');
+  if(!grid) return;
+  function rnd(seed){
+    var x = Math.sin(seed * 127.1 + 311.7) * 43758.5453;
+    return x - Math.floor(x);
+  }
+  var WEEKS = 53;
+  for(var col = 0; col < WEEKS; col++){
+    for(var row = 0; row < 7; row++){
+      var idx = col * 7 + row;
+      var v = rnd(idx * 3 + 7) * 0.62 + (0.5 + 0.5 * Math.sin(col * 0.5 + row * 0.35)) * 0.38;
+      var lv = v < 0.18 ? 0 : v < 0.42 ? 1 : v < 0.65 ? 2 : v < 0.85 ? 3 : 4;
+      var cell = document.createElement('i');
+      cell.className = 'lv' + lv;
+      cell.style.animationDelay = (-(((col * 0.14 + row * 0.07) % 3.8)).toFixed(2)) + 's';
+      grid.appendChild(cell);
+    }
+  }
+  /* month labels over the columns, ending at the Dec 1, 2026 profile snapshot */
+  var monthsEl = document.getElementById('cMonths');
+  if(monthsEl){
+    var NAMES = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    var end = new Date(2026, 11, 1);
+    var start = new Date(end.getTime());
+    start.setDate(start.getDate() - end.getDay() - (WEEKS - 1) * 7);
+    var lastMonth = -1;
+    for(var c = 0; c < WEEKS; c++){
+      var d = new Date(start.getTime());
+      d.setDate(d.getDate() + c * 7);
+      if(d.getMonth() !== lastMonth){
+        lastMonth = d.getMonth();
+        var s = document.createElement('span');
+        s.textContent = NAMES[lastMonth];
+        s.style.left = (c / WEEKS * 100) + '%';
+        monthsEl.appendChild(s);
+      }
+    }
+  }
+})();
 
 /* press / to search */
 document.addEventListener('keydown', function(e){
