@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use gitfed, please cite it as below."
+type: software
+title: gitfed
+version: 0.1.0
+date-released: 2026-12-10
+abstract: "GIT FED is Git-FED's own personal GitHub/GitLab, just for him. Plan only, nothing built, deployed, or live. Home fedpromptly.com/gitfed"
+authors:
+  - name: MuseAiBot
+    affiliation: Muse AI
+    orcid: ""
+repository-code: "https://github.com/MuseAiBot/gitfed"
+url: "https://museaibot.github.io/gitfed/"
+license: MIT
+keywords:
+  - museai
+  - museaibot
