@@ -1,5 +1,7 @@
 # GIT FED
 
+![Gitfed](assets/hero.svg)
+
 GIT FED is Git-FED's own personal GitHub and GitLab, just for him. Not a public platform, not for everyone else.
 
 ## Status
